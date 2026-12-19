@@ -36,6 +36,15 @@ MUTATIONS = (
     + [("npm_lock.py", *case) for case in LOCK_MUTATIONS]
     + [("triage.py", "test_case_distinct_workspace_paths_are_not_merged",
         "normalize_asset=lambda asset: asset", "normalize_asset=str.lower")]
+    + [("agent_diff.py", *case) for case in (
+        ("test_contract_describes_read_only_agent_command", '"network": False', '"network": True'),
+        ("test_diff_classifies_entries_and_preserves_full_counts_under_cap", 'if len(shown) < limit:', 'if True:'),
+        ("test_equal_dependencies_ignore_root_version_changes", 'if not fields:\n                continue', 'if False:\n                continue'),
+        ("test_source_and_integrity_changes_are_detected_but_not_echoed", '"version": public_version(entry["version"]),', '"version": public_version(entry["version"]), "raw_source": entry["source"],'),
+        ("test_bad_second_input_has_versioned_error_and_no_partial_data", 'after_path, "after"', 'after_path, "before"'),
+        ("test_unreadable_input_reports_side_without_local_path", '("INPUT_UNREADABLE", side)', '("INVALID_LOCKFILE", side)'),
+        ("test_invalid_budget_returns_machine_error", 'if not 0 <= limit <= MAX_LIMIT:', 'if False:'),
+    )]
 )
 
 
@@ -63,7 +72,7 @@ def main():
             work = Path(tmp)
             for folder in ("tests", "fixtures"):
                 shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
-            for source in ("triage.py", "npm_lock.py"):
+            for source in ("triage.py", "npm_lock.py", "agent_diff.py"):
                 shutil.copyfile(ROOT / source, work / source)
             (work / filename).write_text(mutated)
             result = run(work, test)

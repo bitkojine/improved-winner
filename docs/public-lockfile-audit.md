@@ -35,3 +35,9 @@ rmdir "$tmp"
 ```
 
 Only the public lockfiles are downloaded. No packages need to be installed; no source or third-party artifact referenced in the lockfiles is fetched. For examples that deliberately trigger each rule, run `python3 -m unittest discover -s tests -p test_npm_lock.py -v`.
+
+## Agent-sized comparison on the npm repository
+
+Baseline: [npm v12.2.2 lockfile](https://github.com/npm/cli/blob/60e11343e61316d966c86805d803df5a0eb99230/package-lock.json). Candidate: [npm commit `7acc377` lockfile](https://github.com/npm/cli/blob/7acc37758c66bd6c7fb04d80e21b61c2e886a71a/package-lock.json).
+
+With both snapshots saved locally, `python3 triage.py --npm-diff before.json after.json --max-changes 5` returned a complete comparison: **0 added, 17 removed, 3 changed** package locations. Five detail rows were emitted and 15 omitted by the budget. The first changed location, `node_modules/@npmcli/template-oss`, went from `5.1.1` to `5.3.0`, with source and integrity metadata changes. That is evidence to review, not a vulnerability or policy verdict. A package location can be removed even when the same package name still exists elsewhere in the tree.

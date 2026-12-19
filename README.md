@@ -22,6 +22,17 @@ python3 tools/check_mutations.py
 
 The offline demo reads two synthetic pages (six observations, four distinct findings). The output is sorted by severity, asset, then issue. A live read can use the same schema with `python3 triage.py --url 'https://your-feed.example/findings' --timeout 5 --max-pages 25`. Only point it at feeds you're authorized to read. The CLI has no authentication integration.
 
+## Use it from an agent
+
+An agent can compare two authorized local npm lockfiles without sending them to a model:
+
+```sh
+python3 triage.py --contract
+python3 triage.py --npm-diff before.json after.json --max-changes 10
+```
+
+The versioned JSON response gives total additions, removals, and changed package locations, with bounded detail and an omitted count. Changed fields distinguish version, source, integrity metadata, links, and bundling. Source URLs and integrity strings are compared but never echoed. A valid comparison exits 0 even if it finds changes; input errors return a structured error and exit 2. See [the agent usage guide](AGENTS.md) and [the public comparison](docs/public-lockfile-audit.md#agent-sized-comparison-on-the-npm-repository).
+
 ## Input and output
 
 Each response is an object containing `findings` and `next`:
@@ -78,7 +89,7 @@ Use it to practice building an adapter, handling partial failures, and making a 
 | **Lockfile review** | Flags explicit plaintext artifact URLs, absent integrity metadata on HTTP(S) entries, and Git sources without a full commit reference. Separates workspaces, bundled packages, links, and entries with no source recorded. | It does not check vulnerabilities, signatures, package contents, installed versions, transitive reachability, or effective registry settings. It checks whether an integrity value is present, not whether it's valid or matches the artifact. Missing source URLs get a count, not a per-package follow-up list. |
 | **Output and limits** | Emits JSON to standard output. Input errors exit 2 with no report; successful audits exit 0 even when there are findings. Inputs are capped at 1 MB per feed page and 8 MB per lockfile. The default maximum is 25 pages. | No web UI, policy threshold exit code, scheduler, telemetry, database, or notification delivery. Findings only exist in the report unless something else stores them. |
 
-Verification so far: **22 end-to-end tests, 22 targeted mutations caught**, and two real lockfiles. The public runs exercised inventory and coverage, not live vulnerability discovery. The synthetic tests are what demonstrate the three lockfile rules actually flag the inputs they are meant to flag. That isn't a coverage percentage, and there is no production deployment or independent audit.
+Verification so far: **29 end-to-end tests, 29 targeted mutations caught**, and two real lockfiles. The public runs exercised inventory and coverage, not live vulnerability discovery. The synthetic tests are what demonstrate the three lockfile rules actually flag the inputs they are meant to flag. That isn't a coverage percentage, and there is no production deployment or independent audit.
 
 A useful next milestone would be to ingest a saved report from an established dependency scanner and preserve its advisory, version, and fix information in the review queue. Let that scanner do the detection.
 

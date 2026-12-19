@@ -9,6 +9,7 @@ from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+import agent_diff
 import npm_lock
 
 SEVERITY = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
@@ -160,9 +161,17 @@ def main():
     source.add_argument("--demo", action="store_true", help="Use bundled synthetic data offline")
     source.add_argument("--url", help="Read a caller-provided JSON feed")
     source.add_argument("--npm-lock", type=Path, help="Audit a local npm lockfile without installing anything")
+    source.add_argument("--npm-diff", type=Path, nargs=2, metavar=("BEFORE", "AFTER"), help="Compare npm lockfiles; emit versioned JSON")
+    source.add_argument("--contract", action="store_true", help="Describe the agent-facing command as JSON")
+    parser.add_argument("--max-changes", type=int, default=agent_diff.DEFAULT_LIMIT)
     parser.add_argument("--timeout", type=float, default=5.0, help="Seconds per network operation")
     parser.add_argument("--max-pages", type=int, default=25)
     args = parser.parse_args()
+    if args.contract:
+        print(json.dumps(agent_diff.contract(), indent=2))
+        return 0
+    if args.npm_diff:
+        return agent_diff.emit_diff(*args.npm_diff, args.max_changes)
     try:
         if args.npm_lock:
             inventory, findings = npm_lock.inspect(args.npm_lock)

@@ -14,7 +14,7 @@ def optional_text(meta, field, location):
     return value
 
 
-def inspect(path):
+def load_packages(path):
     with path.open("rb") as stream:
         raw = stream.read(MAX_LOCK_BYTES + 1)
     if len(raw) > MAX_LOCK_BYTES:
@@ -31,6 +31,11 @@ def inspect(path):
     if "" not in packages:
         raise ValueError("Missing the root package entry")
 
+    return lock["lockfileVersion"], packages
+
+
+def inspect(path):
+    version, packages = load_packages(path)
     counts = Counter()
     findings = []
     for location, meta in sorted(packages.items()):
@@ -76,6 +81,6 @@ def inspect(path):
         else:
             counts["other_source"] += 1
 
-    inventory = {"lockfile_version": lock["lockfileVersion"], "entries": len(packages),
+    inventory = {"lockfile_version": version, "entries": len(packages),
                  "counts": dict(sorted(counts.items()))}
     return inventory, {"findings": findings, "next": None}
