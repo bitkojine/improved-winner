@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Finding Triage | Lockfile diffs for AI agents</title>
+  <meta name="description" content="Turn two npm lockfiles into a short, structured dependency diff. Finding Triage runs offline, returns versioned JSON, and is free and open source.">
+  <link rel="canonical" href="https://bitkojine.github.io/improved-winner/">
+  <meta property="og:title" content="Finding Triage | The dependency diff your agent needs">
+  <meta property="og:description" content="Compare npm lockfiles locally. Give your agent the changes, not the whole file.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bitkojine.github.io/improved-winner/">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast wrap">
+    <a class="brand" href="./" aria-label="Finding Triage home"><img src="assets/mark.svg" width="36" height="36" alt=""> Finding Triage</a>
+    <nav aria-label="Main"><a href="#quickstart">Quickstart</a><a href="https://github.com/bitkojine/improved-winner">GitHub <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span> Open-source tooling for AI agents</p>
+        <h1 id="headline">Give your agent the diff.<br><em>Not the lockfile.</em></h1>
+        <p class="lead">Compare two npm lockfiles locally. Get a short, structured account of what was added, removed, or changed, with a clear distinction between versions, sources, and integrity metadata.</p>
+        <div class="actions"><a class="button primary" href="#quickstart">Try it locally <span aria-hidden="true">→</span></a><a class="quiet" href="https://github.com/bitkojine/improved-winner/blob/main/AGENTS.md">Read the agent guide <span aria-hidden="true">↗</span></a></div>
+        <p class="fine">Python 3.10+ · MIT license · No dependencies</p>
+      </div>
+      <figure class="evidence">
+        <div class="terminal" aria-label="Verified example comparing two public npm lockfiles">
+          <div class="terminal-top"><span>finding-triage / npm diff</span><span class="complete"><i aria-hidden="true"></i> COMPLETE</span></div>
+          <div class="terminal-body">
+            <div class="prompt"><span aria-hidden="true">$</span> <code>python3 triage.py --npm-diff before.json after.json --max-changes 5</code></div>
+            <div class="metrics" aria-label="0 added, 17 removed, 3 changed">
+              <div><strong>0</strong><span>Added</span></div><div><strong>17</strong><span>Removed</span></div><div><strong>3</strong><span>Changed</span></div>
+            </div>
+            <div class="change"><span class="change-label">Version</span><code>@npmcli/template-oss</code><span class="versions"><del>5.1.1</del> <span aria-hidden="true">→</span> <ins>5.3.0</ins></span></div>
+            <p class="terminal-note">Also changed: source + integrity metadata</p>
+          </div>
+          <div class="terminal-footer">5 detail rows requested. 15 omitted. Totals remain complete.</div>
+        </div>
+        <figcaption>Excerpt from a <a href="https://github.com/bitkojine/improved-winner/blob/main/docs/public-lockfile-audit.md#agent-sized-comparison-on-the-npm-repository">reproducible comparison of public npm snapshots</a>.</figcaption>
+      </figure>
+    </section>
+    <section class="value" aria-labelledby="value-heading">
+      <div class="wrap value-inner">
+        <div><p class="eyebrow">01 / The workflow</p><h2 id="value-heading">Let the script compare.<br>Let the agent explain.</h2></div>
+        <ol class="steps">
+          <li><span>01</span><div><h3>Choose two snapshots</h3><p>Use a baseline and candidate <code>package-lock.json</code> from your checkout or build.</p></div></li>
+          <li><span>02</span><div><h3>Ask for just enough detail</h3><p>Get full counts, versioned JSON and a detail limit you control. No packages installed, no files uploaded.</p></div></li>
+          <li><span>03</span><div><h3>Give the agent evidence</h3><p>It can summarize what changed. A failed input is an explicit error, never a misleading “nothing changed.”</p></div></li>
+        </ol>
+      </div>
+    </section>
+    <section class="wrap quick" id="quickstart" aria-labelledby="quick-heading">
+      <p class="eyebrow">02 / Quickstart</p><h2 id="quick-heading">Try it in your terminal.</h2>
+      <p>Clone the repository and run the offline demo, or compare two local npm v2/v3 lockfiles. The demo uses synthetic findings; the diff reads your two files.</p>
+      <div class="copy-box">
+        <div class="copy-top"><span>Terminal</span><button type="button" class="copy-button" hidden data-copy="commands">Copy commands</button></div>
+        <pre><code id="commands">git clone https://github.com/bitkojine/improved-winner.git
+cd improved-winner
+
+python3 triage.py --demo
+python3 triage.py --contract
+python3 triage.py --npm-diff before.json after.json --max-changes 5</code></pre>
+      </div>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+      <aside class="boundary"><h3>Know what it doesn’t do.</h3><p>Finding Triage is a review aid, not a vulnerability scanner or a release gate. It compares recorded metadata. It doesn’t install packages, verify downloaded bytes, or tell you an update is safe.</p></aside>
+      <a class="button primary" href="https://github.com/bitkojine/improved-winner">Get Finding Triage <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>Finding Triage · Free and open source</span><a href="https://github.com/bitkojine/improved-winner/blob/main/LICENSE">MIT license <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>
