@@ -28,7 +28,7 @@
         <h1 id="headline">Give your agent the diff.<br><em>Not the lockfile.</em></h1>
         <p class="lead">Compare two npm lockfiles locally. Get a short, structured account of what was added, removed, or changed, with a clear distinction between versions, sources, and integrity metadata.</p>
         <div class="actions"><a class="button primary" href="#quickstart">Try it locally <span aria-hidden="true">→</span></a><a class="quiet" href="https://github.com/bitkojine/improved-winner/blob/main/AGENTS.md">Read the agent guide <span aria-hidden="true">↗</span></a></div>
-        <p class="fine">Python 3.10+ · MIT license · No dependencies</p>
+        <p class="fine">Python 3.10+ · MIT license · CLI and local MCP</p>
       </div>
       <figure class="evidence">
         <div class="terminal" aria-label="Verified example comparing two public npm lockfiles">
@@ -69,6 +69,7 @@ python3 triage.py --contract
 python3 triage.py --npm-diff before.json after.json --max-changes 5</code></pre>
       </div>
       <p class="copy-status" role="status" aria-live="polite"></p>
+      <p><a href="https://github.com/bitkojine/improved-winner/blob/main/docs/mcp.md">Set up local MCP</a> · <a href="https://github.com/bitkojine/improved-winner/blob/main/skills/finding-triage/SKILL.md">Get the reusable agent skill</a></p>
       <aside class="boundary"><h3>Know what it doesn’t do.</h3><p>Finding Triage is a review aid, not a vulnerability scanner or a release gate. It compares recorded metadata. It doesn’t install packages, verify downloaded bytes, or tell you an update is safe.</p></aside>
       <a class="button primary" href="https://github.com/bitkojine/improved-winner">Get Finding Triage <span aria-hidden="true">↗</span></a>
     </section>
