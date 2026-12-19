@@ -40,6 +40,16 @@ Each response is an object containing `findings` and `next`:
 - The demo uses two pages bundled locally. The end-to-end tests exercise actual HTTP pagination on loopback, without external services. The mutation runner temporarily breaks each covered behavior, checks that the relevant test fails, and never modifies the working files.
 - Keep output private when using real data. The report can contain internal asset, owner, and evidence references. This is a standalone CLI, not an endpoint for accepting arbitrary URLs from other users.
 
+## Audit a repository lockfile
+
+Run `python3 triage.py --npm-lock /path/to/package-lock.json`. This reads npm v2/v3 metadata offline. It doesn't install dependencies, execute repository code, fetch sources, verify artifact bytes, or look up vulnerabilities.
+
+- Review findings: a remote artifact URL uses plain HTTP, a remote artifact has no declared integrity field, or a Git source lacks a full commit reference.
+- Coverage counts: workspaces, symlinks, bundled entries, and sources not recorded in the lockfile are classified separately. Missing source metadata is **unknown**, not clean or vulnerable, and isn't emitted as hundreds of per-package alerts.
+- These are local review rules, not a security certification. A recorded integrity value is not proof that the artifact was checked.
+
+See the [public-snapshot case study](docs/public-lockfile-audit.md) for reproducible examples.
+
 ## Practice
 
 See [the practice lab](docs/practice.md) for a walkthrough, debugging drills, and review questions.

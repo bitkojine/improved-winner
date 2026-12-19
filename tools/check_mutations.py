@@ -22,12 +22,27 @@ MUTATIONS = [
     ("test_redirect_is_not_followed", 'build_opener(ProxyHandler({}), NoRedirect())', 'build_opener(ProxyHandler({}))'),
     ("test_non_loopback_plain_http_is_refused", 'raise IntakeError("Use HTTPS, or HTTP on loopback for local practice")', 'pass'),
 ]
+LOCK_MUTATIONS = [
+    ("test_inventory_separates_metadata_gaps_from_review_findings", 'counts["source_not_recorded"] += 1', 'counts["remote_without_integrity"] += 1'),
+    ("test_remote_missing_integrity_is_an_evidence_linked_finding", 'if not integrity:', 'if False:'),
+    ("test_plaintext_transport_is_reported_without_echoing_url", 'if scheme == "http":', 'if False:'),
+    ("test_named_git_refs_are_flagged_but_commit_refs_are_not", 'url.fragment) is None:', 'url.fragment) is not None:'),
+    ("test_lockfile_v1_is_rejected", 'not in (2, 3):', 'not in (1, 2, 3):'),
+    ("test_lockfile_requires_root_metadata", 'if "" not in packages:', 'if False:'),
+    ("test_lockfile_rejects_nontext_source_metadata", 'raise ValueError(f"{location}: invalid {field} field")', 'return None'),
+]
+MUTATIONS = (
+    [("triage.py", *case) for case in MUTATIONS]
+    + [("npm_lock.py", *case) for case in LOCK_MUTATIONS]
+    + [("triage.py", "test_case_distinct_workspace_paths_are_not_merged",
+        "normalize_asset=lambda asset: asset", "normalize_asset=str.lower")]
+)
 
 
 def run(root, test=None):
     args = ["-m", "unittest", "discover", "-s", "tests", "-v"]
     if test:
-        args.extend(["-p", "test_cli.py", "-k", test])
+        args.extend(["-k", test])
     return subprocess.run([sys.executable, *args], cwd=root,
                           capture_output=True, text=True, timeout=20)
 
@@ -37,18 +52,20 @@ def main():
     if clean.returncode:
         print(clean.stderr, file=sys.stderr)
         return 1
-    original = (ROOT / "triage.py").read_text()
     failed = []
-    for test, before, after in MUTATIONS:
+    for filename, test, before, after in MUTATIONS:
+        original = (ROOT / filename).read_text()
         if original.count(before) != 1:
             raise RuntimeError(f"Nonunique mutation anchor for {test}")
         mutated = original.replace(before, after, 1)
-        compile(mutated, "triage.py", "exec")
+        compile(mutated, filename, "exec")
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             for folder in ("tests", "fixtures"):
                 shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
-            (work / "triage.py").write_text(mutated)
+            for source in ("triage.py", "npm_lock.py"):
+                shutil.copyfile(ROOT / source, work / source)
+            (work / filename).write_text(mutated)
             result = run(work, test)
         killed = result.returncode == 1 and "Ran 1 test" in result.stderr and (
             "AssertionError" in result.stderr and "FAIL:" in result.stderr

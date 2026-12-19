@@ -9,6 +9,8 @@ from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+import npm_lock
+
 SEVERITY = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 MAX_BYTES = 1_000_000
 
@@ -111,7 +113,7 @@ def required(row, field, location):
     return value.strip()
 
 
-def report(pages):
+def report(pages, normalize_asset=str.lower):
     by_key = {}
     received = page_count = 0
     for page_count, page in enumerate(pages, 1):
@@ -120,7 +122,7 @@ def report(pages):
             where = f"Page {page_count}, row {index}"
             if not isinstance(row, dict):
                 raise IntakeError(f"{where}: expected a finding object")
-            asset = required(row, "asset", where).lower()
+            asset = normalize_asset(required(row, "asset", where))
             issue = required(row, "issue", where).upper()
             evidence = required(row, "evidence", where)
             severity = required(row, "severity", where).lower()
@@ -157,15 +159,21 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--demo", action="store_true", help="Use bundled synthetic data offline")
     source.add_argument("--url", help="Read a caller-provided JSON feed")
+    source.add_argument("--npm-lock", type=Path, help="Audit a local npm lockfile without installing anything")
     parser.add_argument("--timeout", type=float, default=5.0, help="Seconds per network operation")
     parser.add_argument("--max-pages", type=int, default=25)
     args = parser.parse_args()
     try:
-        pages = demo_pages(Path(__file__).with_name("fixtures") / "pages.json") if args.demo else (
-            api_pages(args.url, args.timeout, args.max_pages)
-        )
-        output = report(pages)
-    except (IntakeError, OSError) as exc:
+        if args.npm_lock:
+            inventory, findings = npm_lock.inspect(args.npm_lock)
+            output = report([findings], normalize_asset=lambda asset: asset)
+            output["inventory"] = inventory
+        else:
+            pages = demo_pages(Path(__file__).with_name("fixtures") / "pages.json") if args.demo else (
+                api_pages(args.url, args.timeout, args.max_pages)
+            )
+            output = report(pages)
+    except (ValueError, OSError) as exc:
         print(f"Intake failed: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(output, indent=2))
