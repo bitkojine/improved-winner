@@ -1,0 +1,54 @@
+[
+  {
+    "findings": [
+      {
+        "asset": " Atlas ",
+        "issue": "demo-101",
+        "severity": "medium",
+        "owner": "team-a",
+        "evidence": "batch-1/record-1"
+      },
+      {
+        "asset": "relay",
+        "issue": "DEMO-202",
+        "severity": "low",
+        "owner": null,
+        "evidence": "batch-1/record-2"
+      },
+      {
+        "asset": "beacon",
+        "issue": "DEMO-303",
+        "severity": "high",
+        "owner": "team-a",
+        "evidence": "batch-1/record-3"
+      }
+    ],
+    "next": "/findings?page=2"
+  },
+  {
+    "findings": [
+      {
+        "asset": "atlas",
+        "issue": " DEMO-101 ",
+        "severity": " HIGH ",
+        "owner": "team-a",
+        "evidence": "batch-2/record-1"
+      },
+      {
+        "asset": "beacon",
+        "issue": "demo-303",
+        "severity": "medium",
+        "owner": "team-b",
+        "evidence": "batch-2/record-2"
+      },
+      {
+        "asset": "relay",
+        "issue": "demo-101",
+        "severity": "low",
+        "owner": "team-c",
+        "evidence": "batch-2/record-3"
+      }
+    ],
+    "next": null
+  }
+]
